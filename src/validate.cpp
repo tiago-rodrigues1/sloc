@@ -1,7 +1,10 @@
 #include <algorithm>
+#include <iomanip>
 #include <iostream> 
 #include <set>
+#include <string>
 
+#include "file_utils.hpp"
 #include "sloc_utils.hpp"
 #include "sloc_definitions.hpp"
 #include "validate.hpp"
@@ -23,7 +26,7 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
   std::vector<std::string> valid_options{ "-h", "--help", "-r", "-s", "-S" };
   bool skip_next{ false };
 
-  for (int i = 0; i < argc; ++i) {
+  for (int i = 1; i < argc; ++i) {
     if (skip_next) {
       skip_next = false;
       continue;
@@ -61,6 +64,31 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
 
       validate_order_option(next_arg[0], run_options);
       skip_next = true;
+    }
+
+    else {
+      char pathType { getPathType(current_arg) };
+       
+      if (pathType == 'd') {
+        int validFilesNumber { createFileList(current_arg, run_options.isRecursive, run_options.input_list) };
+
+        if (validFilesNumber <= 0) {
+          std::cout << " Sorry, unable to find any supported source file inside directory " << std::quoted(current_arg) << '\n';
+          exit(EXIT_FAILURE);
+        }
+      } else if (pathType == 'f') {
+        std::optional<std::string> extension { getExtension(current_arg) };
+
+        if (!extension.has_value() or getLangType(extension.value()) == lang_type_e::UNDEF) {
+          std::cout << "Sorry, " << std::quoted(extension.value()) << " files are not supported at this time.\n";
+          exit(EXIT_FAILURE);
+        }
+
+        run_options.input_list.push_back(current_arg);
+      } else {
+        std::cout << "Sorry, unable to read " << std::quoted(current_arg) << '\n';
+        exit(EXIT_FAILURE);
+      }
     }
   }
 }
