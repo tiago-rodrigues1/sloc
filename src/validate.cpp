@@ -8,7 +8,7 @@
 void validate_order_option(char order_option, RunningOpt& run_options) {
   const std::set<char> valid_order_options{ 'f', 't', 'c', 'd', 'b', 's', 'a' };
 
-  auto it = valid_order_options(order_option);
+  auto it = valid_order_options.find(order_option);
   if (it != valid_order_options.end()) {
     run_options.orderOption = order_option;
   }
