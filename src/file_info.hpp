@@ -1,28 +1,7 @@
-
 #ifndef FILE_INFO_HPP
 #define FILE_INFO_HPP
-#include <vector>
 #include <string>
-
-
-
-struct RunningOpt {
-  std::vector<std::string> input_list;  //!< This might be a list of filenames or a directories.
-  bool isRecursive{ false };
-  bool isAscending{ false };
-  char orderOption = (char)0;
-};
-
-/// This enumeration lists all the supported languages.
-enum lang_type_e : std::uint8_t {
-  C = 0,  //!< C language
-  CPP,    //!< C++ language
-  H,      //!< C/C++ header
-  HPP,    //!< C++ header
-  UNDEF,  //!< Undefined type.
-};
-
-//== Class/Struct declaration
+#include "lang_type.hpp"
 
 /// Integer type for counting lines.
 using count_t = unsigned long;

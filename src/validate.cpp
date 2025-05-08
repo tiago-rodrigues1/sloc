@@ -1,10 +1,12 @@
 #include "validate.hpp"
 #include <algorithm>
-#include <iostream>
+#include <iostream> 
 #include "usage.hpp"
+#include <set>
+
 
 void validate_order_option(char order_option, RunningOpt& run_options) {
-  const char valid_order_options[7]{ 'f', 't', 'c', 'd', 'b', 's', 'a' };
+  const std::set<char> valid_order_options{ 'f', 't', 'c', 'd', 'b', 's', 'a' };
 
   auto it = std::find(std::begin(valid_order_options), std::end(valid_order_options), order_option);
   if (it != std::end(valid_order_options)) {
@@ -64,10 +66,10 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
 
 void validate_arguments(int argc, char* argv[], RunningOpt& run_options) {
   try {
-    // std::vector<std::string> argvs;
-    // if (argc == 1) {
-    //  throw std::invalid_argument("Sorry, you need to provide at least one file");
-    // }
+    std::vector<std::string> argvs;
+    if (argc == 1) {
+    throw std::invalid_argument("Sorry, you need to provide at least one file");
+    }
 
     validate_options(argv, argc, run_options);
 

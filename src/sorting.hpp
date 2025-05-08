@@ -1,6 +1,7 @@
 #ifndef SORTING_HPP
 #define SORTING_HPP
 #include "file_info.hpp"
+#include "running_opt.hpp"
 
 
 
