@@ -15,7 +15,7 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "file_info.hpp"
+
 #include "sloc_utils.hpp"
 #include "sloc_definitions.hpp"
 #include "validate.hpp"

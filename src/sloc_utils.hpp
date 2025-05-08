@@ -1,7 +1,6 @@
 #ifndef SLOC_UTILS_HPP
 #define SLOC_UTILS_HPP
 
-#include "file_info.hpp"
 #include "sloc_definitions.hpp"
 
 bool compare(const char& orderOption, const FileInfo& a, const FileInfo& b);
