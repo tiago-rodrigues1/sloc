@@ -1,7 +1,7 @@
 #ifndef FILE_INFO_HPP
 #define FILE_INFO_HPP
 #include <string>
-#include "lang_type.hpp"
+#include "sloc_definitions.hpp"
 
 /// Integer type for counting lines.
 using count_t = unsigned long;

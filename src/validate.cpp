@@ -1,9 +1,10 @@
-#include "validate.hpp"
 #include <algorithm>
 #include <iostream> 
-#include "usage.hpp"
 #include <set>
 
+#include "sloc_utils.hpp"
+#include "sloc_definitions.hpp"
+#include "validate.hpp"
 
 void validate_order_option(char order_option, RunningOpt& run_options) {
   const std::set<char> valid_order_options{ 'f', 't', 'c', 'd', 'b', 's', 'a' };

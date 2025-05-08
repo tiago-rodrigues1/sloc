@@ -16,7 +16,8 @@
 #include <utility>
 #include <vector>
 #include "file_info.hpp"
-#include "sorting.hpp"
+#include "sloc_utils.hpp"
+#include "sloc_definitions.hpp"
 #include "validate.hpp"
 
 void result_test(std::vector<FileInfo> file_infos) {
