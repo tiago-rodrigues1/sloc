@@ -1,7 +1,5 @@
 #include <algorithm>
-#include <cctype>
 #include <iostream>
-#include <string>
 
 #include "sloc_utils.hpp"
 #include "sloc_definitions.hpp"
@@ -103,4 +101,25 @@ std::string to_lowercase(const std::string& str) {
 	std::transform(result.begin(), result.end(), result.begin(), ::tolower);
 
 	return result;
+}
+
+// trim from left
+std::string ltrim(const std::string& s, const char* t) {
+	std::string clone{ s };
+	clone.erase(0, clone.find_first_not_of(t));
+	return clone;
+}
+// trim from right
+std::string rtrim(const std::string& s, const char* t) {
+	std::string clone{ s };
+	clone.erase(clone.find_last_not_of(t) + 1);
+	return clone;
+}
+// trim from left & right
+std::string trim(const std::string& s, const char* t) {
+	std::string clone{ s };
+	clone = ltrim(clone, t);
+	clone = rtrim(clone, t);
+	
+	return clone;
 }
