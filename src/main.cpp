@@ -15,7 +15,11 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <fstream>
+#include <iomanip>
 
+#include "file_utils.hpp"
+#include "parser.hpp"
 #include "sloc_utils.hpp"
 #include "sloc_definitions.hpp"
 #include "validate.hpp"
@@ -51,25 +55,39 @@ void result() {
 
 int main(int argc, char* argv[]) {
   RunningOpt run_options;
+  std::vector<FileInfo> db;
+  Parser parser;
 
   validate_arguments(argc, argv, run_options);
 
-  std::vector<FileInfo> db;
+  for (const std::string& filePath : run_options.input_list) {
+    FileInfo fi;
 
-  FileInfo fc;
-  fc.filename = "test.cpp";
-  fc.type = CPP;
-  fc.n_comments = 4;
-  fc.n_blank = 5;
-  fc.n_loc = 15;
-  fc.n_lines = 20;
+    fi.filename = filePath;
+    fi.type = getLangType(filePath);
 
-  db.push_back(fc);
+    std::ifstream ifs{ filePath };
+    std::string line;
 
-  sort_files(db, run_options);
-  result_test(db);
+    if (ifs.is_open()) {
+      while (std::getline(ifs, line)) {
+        line = trim(line);
 
-  // db.emplace_back("test.cpp", CPP, 3, 10, 15, 18);
+        if (line.size() == 0) {
+          fi.n_blank++;
+          continue;
+        }
+
+        fi.n_doc_comments += parser.parse(line).n_doc_comments;
+      }
+
+      ifs.close();
+    }
+
+    db.push_back(fi);
+    std::cout << "Blank = " << fi.n_blank << '\n';
+    std::cout << "DOCS = " << fi.n_doc_comments << '\n';
+  }
 
   return EXIT_SUCCESS;
 }
