@@ -1,8 +1,5 @@
-#include <algorithm>
-#include <iomanip>
 #include <iostream> 
 #include <set>
-#include <string>
 
 #include "file_utils.hpp"
 #include "sloc_utils.hpp"
