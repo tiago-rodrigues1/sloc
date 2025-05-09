@@ -21,6 +21,14 @@ enum lang_type_e : std::uint8_t {
 /// Integer type for counting lines.
 using count_t = unsigned long;
 
+struct SlocCounter {
+  count_t n_blank { 0 };         //!< # of blank lines in the file.
+  count_t n_comments { 0 };      //!< # of comment lines.
+  count_t n_loc { 0 };           //!< # lines of code.
+  count_t n_lines { 0 };         //!< # of lines.
+  count_t n_doc_comments { 0 };  //!< # of doc comment lines.
+};
+
 /// Stores the file information we are collecting.
 class FileInfo {
 public:
