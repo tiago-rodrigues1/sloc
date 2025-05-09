@@ -1,12 +1,10 @@
-#include <algorithm>
-#include <filesystem>
-#include <iostream>
-#include <vector>
 #include <unordered_map>
 
 #include "file_utils.hpp"
-#include "sloc_utils.hpp"
 #include "sloc_definitions.hpp"
+#include "sloc_utils.hpp"
+
+#include <iostream>
 
 namespace fs = std::filesystem;
 
@@ -38,9 +36,11 @@ void iterateDir(DirIterator it, std::vector<std::string>& input_list, int* count
   }
 }
 
-int createFileList(const std::string& strPath, bool recursive, std::vector<std::string>& input_list) {
-  fs::path p { strPath };
-  int counterFile { 0 };
+int createFileList(const std::string& strPath,
+                   bool recursive,
+                   std::vector<std::string>& input_list) {
+  fs::path p{ strPath };
+  int counterFile{ 0 };
 
   if (recursive) {
     iterateDir(fs::recursive_directory_iterator(p), input_list, &counterFile);
@@ -60,12 +60,12 @@ char getPathType(const std::string& strPath) {
   } else if (fileType == fs::file_type::regular) {
     return 'f';
   }
-  
+
   return ' ';
 }
 
 std::optional<std::string> getExtension(const std::string& strPath) {
-  fs::path p { strPath };
+  fs::path p{ strPath };
 
   if (getPathType(p) == 'f') {
     return to_lowercase(p.extension().string());
@@ -75,7 +75,7 @@ std::optional<std::string> getExtension(const std::string& strPath) {
 }
 
 std::optional<std::string> getExtension(const std::filesystem::directory_entry& dirEntry) {
-  fs::path p { dirEntry.path() };
+  fs::path p{ dirEntry.path() };
 
   if (getPathType(p) == 'f') {
     return to_lowercase(p.extension().string());
