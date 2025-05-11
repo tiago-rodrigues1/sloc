@@ -1,9 +1,11 @@
-#include <iostream> 
+#include <iomanip>
+#include <iostream>
+#include <optional>
 #include <set>
 
 #include "file_utils.hpp"
-#include "sloc_utils.hpp"
 #include "sloc_definitions.hpp"
+#include "sloc_utils.hpp"
 #include "validate.hpp"
 
 void validate_order_option(char order_option, RunningOpt& run_options) {
@@ -64,20 +66,23 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
     }
 
     else {
-      char pathType { getPathType(current_arg) };
-       
+      char pathType{ getPathType(current_arg) };
+
       if (pathType == 'd') {
-        int validFilesNumber { createFileList(current_arg, run_options.isRecursive, run_options.input_list) };
+        int validFilesNumber{ createFileList(
+          current_arg, run_options.isRecursive, run_options.input_list) };
 
         if (validFilesNumber <= 0) {
-          std::cout << " Sorry, unable to find any supported source file inside directory " << std::quoted(current_arg) << '\n';
+          std::cout << " Sorry, unable to find any supported source file inside directory "
+                    << std::quoted(current_arg) << '\n';
           exit(EXIT_FAILURE);
         }
       } else if (pathType == 'f') {
-        std::optional<std::string> extension { getExtension(current_arg) };
+        std::optional<std::string> extension{ getExtension(current_arg) };
 
-        if (!extension.has_value() or getLangType(extension.value()) == lang_type_e::UNDEF) {
-          std::cout << "Sorry, " << std::quoted(extension.value()) << " files are not supported at this time.\n";
+        if (!extension.has_value() || getLangType(extension.value()) == lang_type_e::UNDEF) {
+          std::cout << "Sorry, " << std::quoted(extension.value())
+                    << " files are not supported at this time.\n";
           exit(EXIT_FAILURE);
         }
 
@@ -94,7 +99,7 @@ void validate_arguments(int argc, char* argv[], RunningOpt& run_options) {
   try {
     std::vector<std::string> argvs;
     if (argc == 1) {
-    throw std::invalid_argument("Sorry, you need to provide at least one file");
+      throw std::invalid_argument("Sorry, you need to provide at least one file");
     }
 
     validate_options(argv, argc, run_options);

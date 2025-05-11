@@ -78,7 +78,11 @@ int main(int argc, char* argv[]) {
           continue;
         }
 
-        fi.n_doc_comments += parser.parse(line).n_doc_comments;
+        SlocCounter sc = parser.parse(line);
+
+        fi.n_doc_comments += sc.n_doc_comments;
+        fi.n_loc += sc.n_loc;
+        fi.n_comments += sc.n_comments;
       }
 
       ifs.close();
@@ -87,6 +91,9 @@ int main(int argc, char* argv[]) {
     db.push_back(fi);
     std::cout << "Blank = " << fi.n_blank << '\n';
     std::cout << "DOCS = " << fi.n_doc_comments << '\n';
+    std::cout << "LOC = " << fi.n_loc << '\n';
+    std::cout << "COMMENTS = " << fi.n_comments << '\n';
+
   }
 
   return EXIT_SUCCESS;
