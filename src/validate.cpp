@@ -46,7 +46,7 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
 
       if (run_options.isAscending
           || (!run_options.isAscending && run_options.orderOption != (char)0)) {
-        throw std::invalid_argument("You can only use one sorting option (-s or -S).");
+        throw std::invalid_argument("you can only use one sorting option (-s or -S).");
       }
 
       if (i + 1 >= argc) {
@@ -58,7 +58,7 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
       std::string next_arg{ argv[i + 1] };
 
       if (next_arg.length() > 1) {
-        throw std::invalid_argument("The options only have one character");
+        throw std::invalid_argument("the options must have one character");
       }
 
       validate_order_option(next_arg[0], run_options);
@@ -73,23 +73,19 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
           current_arg, run_options.isRecursive, run_options.input_list) };
 
         if (validFilesNumber <= 0) {
-          std::cout << " Sorry, unable to find any supported source file inside directory "
-                    << std::quoted(current_arg) << '\n';
-          exit(EXIT_FAILURE);
+          throw std::invalid_argument("unable to find any supported source file inside directory " + current_arg);
+
         }
       } else if (pathType == 'f') {
         std::optional<std::string> extension{ getExtension(current_arg) };
 
         if (!extension.has_value() || getLangType(extension.value()) == lang_type_e::UNDEF) {
-          std::cout << "Sorry, " << std::quoted(extension.value())
-                    << " files are not supported at this time.\n";
-          exit(EXIT_FAILURE);
+          throw std::invalid_argument(extension.value() + " files are not supported at this time.\n");
         }
 
         run_options.input_list.push_back(current_arg);
       } else {
-        std::cout << "Sorry, unable to read " << std::quoted(current_arg) << '\n';
-        exit(EXIT_FAILURE);
+        throw std::invalid_argument("unable to read " + current_arg);
       }
     }
   }
@@ -99,13 +95,13 @@ void validate_arguments(int argc, char* argv[], RunningOpt& run_options) {
   try {
     std::vector<std::string> argvs;
     if (argc == 1) {
-      throw std::invalid_argument("Sorry, you need to provide at least one file");
+      throw std::invalid_argument("you need to provide at least one file");
     }
 
     validate_options(argv, argc, run_options);
 
   } catch (const std::exception& e) {
-    std::cerr << "Sorry, an error occured: " << e.what() << "\n";
+    std::cerr << "Sorry, " << e.what() << "\n";
     exit(EXIT_FAILURE);
   }
 }
