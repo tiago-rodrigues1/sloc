@@ -33,41 +33,41 @@ int main(int argc, char* argv[]) {
   RunningOpt run_options;
   std::vector<FileInfo> db;
   Parser parser;
-  Sum_total sum_total;
+  LineCounter sum_total;
 
   validate_arguments(argc, argv, run_options);
-  namespace fs = std::filesystem;
 
   for (const std::string& filePath : run_options.input_list) {
-    FileInfo fi;
+    FileInfo file;
 
-    fi.filename = filePath;
-    fi.type = getLangType(fs::path(filePath).extension().string());
+    file.filename = filePath;
+    file.type = getLangType( getExtension(filePath).value() );
 
     std::ifstream ifs{ filePath };
     std::string line;
 
     if (ifs.is_open()) {
       while (std::getline(ifs, line)) {
+        file.n_lines++;
+
         line = trim(line);
-        fi.n_lines++;
 
         if (line.size() == 0) {
-          fi.n_blank++;
+          file.n_blank++;
           continue;
         }
 
-        SlocCounter sc = parser.parse(line);
+        LineCounter lc = parser.parse(line);
 
-        fi.n_doc_comments += sc.n_doc_comments;
-        fi.n_loc += sc.n_loc;
-        fi.n_comments += sc.n_comments;
+        file.n_doc_comments += lc.n_doc_comments;
+        file.n_loc += lc.n_loc;
+        file.n_comments += lc.n_comments;
       }
 
       ifs.close();
     }
 
-    db.push_back(fi);
+    db.push_back(file);
   }
 
   sort_files(db, run_options);

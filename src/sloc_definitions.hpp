@@ -21,7 +21,7 @@ enum lang_type_e : std::uint8_t {
 /// Integer type for counting lines.
 using count_t = unsigned long;
 
-struct SlocCounter {
+struct LineCounter {
   count_t n_blank { 0 };         //!< # of blank lines in the file.
   count_t n_comments { 0 };      //!< # of comment lines.
   count_t n_loc { 0 };           //!< # lines of code.
@@ -52,14 +52,6 @@ public:
         n_lines{ ni }, n_doc_comments{ nd } {
     /* empty*/
   }
-};
-
-struct Sum_total {
-  size_t sum_comments = 0;
-  size_t sum_doc_comments = 0;
-  size_t sum_blank = 0;
-  size_t sum_code = 0;
-  size_t sum_lines = 0;
 };
 
 #endif

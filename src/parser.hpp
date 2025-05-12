@@ -19,13 +19,11 @@ enum sloc_states_e : std::uint8_t {
 class Parser {
 private:
   sloc_states_e currentState;
-  // void count(SlocCounter& sc);
 public:
   Parser();
-  bool checks(const std::string& line, SlocCounter& sc);
+  bool checks(const std::string& line, LineCounter& lc);
   bool updateState(sloc_states_e newState);
-  SlocCounter parse(const std::string& line);
-  // bool triggerUpdateState(const std::string& str);
+  LineCounter parse(const std::string& line);
 };
 
 #endif

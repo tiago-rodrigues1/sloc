@@ -1,7 +1,5 @@
 #include <unordered_map>
 
-#include <iostream>
-
 #include "parser.hpp"
 
 Parser::Parser() : currentState(NEUTRAL) {}
@@ -16,8 +14,7 @@ bool Parser::updateState(sloc_states_e newState) {
   return true;
 }
 
-
-bool Parser::checks(const std::string& line, SlocCounter& sc) {
+bool Parser::checks(const std::string& line, LineCounter& lc) {
 
   bool is_any_comment{ false };
   for (size_t i{ 0 }; i < line.size(); ++i) {
@@ -36,7 +33,7 @@ bool Parser::checks(const std::string& line, SlocCounter& sc) {
 
     if (subStr == "/**" or subStr == "/*!") {
       updateState(DOC_BLOCK);
-      sc.n_doc_comments = 1;
+      lc.n_doc_comments = 1;
       is_any_comment = true;
       i += 2;
 
@@ -47,14 +44,14 @@ bool Parser::checks(const std::string& line, SlocCounter& sc) {
 
     if (subStr == "//") {
       updateState(NEUTRAL);
-      sc.n_comments += 1;
+      lc.n_comments += 1;
       is_any_comment = true;
       break;
     }
 
     if (subStr == "/*") {
       updateState(COMMENT_BLOCK);
-      sc.n_comments = 1;
+      lc.n_comments = 1;
       is_any_comment = true;
       i += 1;
       continue;
@@ -70,30 +67,29 @@ bool Parser::checks(const std::string& line, SlocCounter& sc) {
     is_any_comment = false;
     
     if (currentState == NEUTRAL || currentState == LITERAL) {
-      sc.n_loc = 1;
+      lc.n_loc = 1;
     }
   }
 
   return is_any_comment;
 }
 
-SlocCounter Parser::parse(const std::string& line) {
-  SlocCounter sc;
+LineCounter Parser::parse(const std::string& line) {
+  LineCounter lc;
 
-  bool is_any_comment = checks(line, sc);
+  bool is_any_comment = checks(line, lc);
 
   // Contagem de linha de código se não for comentário
   if (!is_any_comment && currentState != DOC_BLOCK && currentState != COMMENT_BLOCK) {
     updateState(NEUTRAL);
-    sc.n_loc = 1;
-    std::cout << line << '\n';
+    lc.n_loc = 1;
   }
 
   if (currentState == DOC_BLOCK) {
-    sc.n_doc_comments++;
+    lc.n_doc_comments++;
   } else if (currentState == COMMENT_BLOCK) {
-    sc.n_comments++;
+    lc.n_comments++;
   }
 
-  return sc;
+  return lc;
 }

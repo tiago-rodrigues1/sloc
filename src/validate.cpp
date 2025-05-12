@@ -35,7 +35,7 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
 
     if (argv[i] == valid_options[0] || argv[i] == valid_options[1]) {
       usage();
-      exit(0);
+      exit(EXIT_SUCCESS);
     }
 
     else if (argv[i] == valid_options[2]) {

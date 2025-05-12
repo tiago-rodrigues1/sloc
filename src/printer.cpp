@@ -24,7 +24,7 @@ void print_average(count_t atribute, count_t total_lines) {
   std::cout << "(" << std::fixed << std::setprecision(2) << result << "%)";
 }
 
-void print_data(std::vector<FileInfo> db) {
+void print_data(std::vector<FileInfo>& db) {
 
   for (const auto& file : db) {
     std::string type = get_type(file.type);
@@ -52,26 +52,26 @@ void print_data(std::vector<FileInfo> db) {
   }
 }
 
-void print_sum(const std::vector<FileInfo> db, Sum_total& soma) {
+void print_sum(const std::vector<FileInfo>& db, LineCounter& sum_total) {
 
   for (size_t i{ 0 }; i < db.size(); ++i) {
-    soma.sum_comments += db[i].n_comments;
-    soma.sum_code += db[i].n_loc;
-    soma.sum_doc_comments += db[i].n_doc_comments;
-    soma.sum_blank += db[i].n_blank;
-    soma.sum_lines += db[i].n_lines;
+    sum_total.n_comments += db[i].n_comments;
+    sum_total.n_loc += db[i].n_loc;
+    sum_total.n_doc_comments += db[i].n_doc_comments;
+    sum_total.n_blank += db[i].n_blank;
+    sum_total.n_lines += db[i].n_lines;
   }
 
   std::cout << std::left << std::setw(19) << std::setfill(' ') << "SUM";
-  std::cout << std::right << std::setw(16) << std::setfill(' ') << soma.sum_comments;
-  std::cout << std::right << std::setw(16) << std::setfill(' ') << soma.sum_doc_comments;
-  std::cout << std::right << std::setw(16) << std::setfill(' ') << soma.sum_blank;
-  std::cout << std::right << std::setw(16) << std::setfill(' ') << soma.sum_code;
-  std::cout << std::right << std::setw(18) << std::setfill(' ') << soma.sum_lines;
+  std::cout << std::right << std::setw(16) << std::setfill(' ') << sum_total.n_comments;
+  std::cout << std::right << std::setw(16) << std::setfill(' ') << sum_total.n_doc_comments;
+  std::cout << std::right << std::setw(16) << std::setfill(' ') << sum_total.n_blank;
+  std::cout << std::right << std::setw(16) << std::setfill(' ') << sum_total.n_loc;
+  std::cout << std::right << std::setw(18) << std::setfill(' ') << sum_total.n_lines;
   std::cout << "\n";
 }
 
-void print_result(std::vector<FileInfo> db, Sum_total& soma) {
+void print_result(std::vector<FileInfo>& db, LineCounter& sum_total) {
   std::cout << "Files processed: " << db.size() << "\n"
                "-----------------------------------------------------------------------------------"
                "-------------------------------\n"
@@ -83,7 +83,7 @@ void print_result(std::vector<FileInfo> db, Sum_total& soma) {
   std::cout << "-----------------------------------------------------------------------------------"
                "-------------------------------\n";
 
-  print_sum(db, soma);
+  print_sum(db, sum_total);
 
   std::cout << "-----------------------------------------------------------------------------------"
                "-------------------------------\n";
