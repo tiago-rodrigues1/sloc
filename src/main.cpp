@@ -10,46 +10,22 @@
 #include <cstdint>
 #include <cstdlib>
 #include <dirent.h>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
-#include <fstream>
-#include <iomanip>
 
 #include "file_utils.hpp"
 #include "parser.hpp"
-#include "sloc_utils.hpp"
 #include "sloc_definitions.hpp"
+#include "sloc_utils.hpp"
 #include "validate.hpp"
+#include "printer.hpp"
 
-void result_test(std::vector<FileInfo> file_infos) {
-  for (size_t i = 0; i < file_infos.size(); ++i) {
-    std::cout << file_infos[i].filename << "\n";
-    std::cout << file_infos[i].type << "\n";
-    std::cout << file_infos[i].n_comments << "\n";
-    std::cout << file_infos[i].n_blank << "\n";
-    std::cout << file_infos[i].n_loc << "\n";
-    std::cout << file_infos[i].n_lines << "\n";
-  }
-}
-
-void result() {
-  std::cout << "Files processed: 3\n"
-               "-----------------------------------------------------------------------------------"
-               "-------------------------------\n"
-               "Filename            Language      Comments        Doc Comments    Blank           "
-               "Code            # of lines \n"
-               "-----------------------------------------------------------------------------------"
-               "-------------------------------\n"
-
-               "-----------------------------------------------------------------------------------"
-               "-------------------------------\n"
-
-               "-----------------------------------------------------------------------------------"
-               "-------------------------------\n";
-}
 
 //== Main entry
 
@@ -57,14 +33,16 @@ int main(int argc, char* argv[]) {
   RunningOpt run_options;
   std::vector<FileInfo> db;
   Parser parser;
+  Sum_total sum_total;
 
   validate_arguments(argc, argv, run_options);
+  namespace fs = std::filesystem;
 
   for (const std::string& filePath : run_options.input_list) {
     FileInfo fi;
 
     fi.filename = filePath;
-    fi.type = getLangType(filePath);
+    fi.type = getLangType(fs::path(filePath).extension().string());
 
     std::ifstream ifs{ filePath };
     std::string line;
@@ -72,6 +50,7 @@ int main(int argc, char* argv[]) {
     if (ifs.is_open()) {
       while (std::getline(ifs, line)) {
         line = trim(line);
+        fi.n_lines++;
 
         if (line.size() == 0) {
           fi.n_blank++;
@@ -89,12 +68,10 @@ int main(int argc, char* argv[]) {
     }
 
     db.push_back(fi);
-    std::cout << "Blank = " << fi.n_blank << '\n';
-    std::cout << "DOCS = " << fi.n_doc_comments << '\n';
-    std::cout << "LOC = " << fi.n_loc << '\n';
-    std::cout << "COMMENTS = " << fi.n_comments << '\n';
-
   }
+
+  sort_files(db, run_options);
+  print_result(db, sum_total);
 
   return EXIT_SUCCESS;
 }

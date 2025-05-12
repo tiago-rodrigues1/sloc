@@ -14,8 +14,10 @@ lang_type_e getLangType(const std::string& extension) {
                                                                { ".h", lang_type_e::H },
                                                                { ".hpp", lang_type_e::HPP } };
 
-  if (supportedLangs.count(extension) > 0) {
-    return supportedLangs[extension];
+  auto it = supportedLangs.find(extension);
+
+  if(it != supportedLangs.end()){
+    return it->second;
   }
 
   return lang_type_e::UNDEF;

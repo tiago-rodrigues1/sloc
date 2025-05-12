@@ -54,4 +54,12 @@ public:
   }
 };
 
+struct Sum_total {
+  size_t sum_comments = 0;
+  size_t sum_doc_comments = 0;
+  size_t sum_blank = 0;
+  size_t sum_code = 0;
+  size_t sum_lines = 0;
+};
+
 #endif
