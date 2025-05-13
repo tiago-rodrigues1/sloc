@@ -2,73 +2,89 @@
  * @file main.cpp
  * @description
  * This program implements a single line of code count for C/C++ programs.
- * @author	Add your name here
- * @date	September, 9th 2024.
- * @remark On 2022-09-9 changed ...
+ * @author	Luisa Ferreira
+ * @author	Tiago Rodrigues
+ * @date	May, 15th 2025.
  */
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <dirent.h>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
-#include "file_info.hpp"
-#include "sorting.hpp"
+
+#include "file_utils.hpp"
+#include "parser.hpp"
+#include "printer.hpp"
+#include "sloc_definitions.hpp"
+#include "sloc_utils.hpp"
 #include "validate.hpp"
 
-void result_test(std::vector<FileInfo> file_infos) {
-  for (size_t i = 0; i < file_infos.size(); ++i) {
-    std::cout << file_infos[i].filename << "\n";
-    std::cout << file_infos[i].type << "\n";
-    std::cout << file_infos[i].n_comments << "\n";
-    std::cout << file_infos[i].n_blank << "\n";
-    std::cout << file_infos[i].n_loc << "\n";
-    std::cout << file_infos[i].n_lines << "\n";
-  }
-}
-
-void result() {
-  std::cout << "Files processed: 3\n"
-               "-----------------------------------------------------------------------------------"
-               "-------------------------------\n"
-               "Filename            Language      Comments        Doc Comments    Blank           "
-               "Code            # of lines \n"
-               "-----------------------------------------------------------------------------------"
-               "-------------------------------\n"
-
-               "-----------------------------------------------------------------------------------"
-               "-------------------------------\n"
-
-               "-----------------------------------------------------------------------------------"
-               "-------------------------------\n";
-}
-
-//== Main entry
-
+/**
+ * This function processes input C/C++ files, calculates the number of lines, comments, blank lines,
+ * and doc comments, and then prints the results in a formatted table.
+ * It handles command-line arguments to specify input files or directories.
+ *
+ * @param argc The number of command-line arguments.
+ * @param argv The array of command-line arguments.
+ * @return EXIT_SUCCESS if the program runs successfully.
+ */
 int main(int argc, char* argv[]) {
-  RunningOpt run_options;
+  RunningOpt run_options;    //!< Stores user-specified options for sorting and display.
+  std::vector<FileInfo> db;  //!< Database of file information.
+  Parser parser;             //!< Parser for processing each line of code.
+  LineCounter sum_total;     //!< Keeps track of totals for all files.
 
+  /// Validate and process command-line arguments.
   validate_arguments(argc, argv, run_options);
 
-  std::vector<FileInfo> db;
+  /// Process each input file.
+  for (const std::string& filePath : run_options.input_list) {
+    FileInfo file;
 
-  FileInfo fc;
-  fc.filename = "test.cpp";
-  fc.type = CPP;
-  fc.n_comments = 4;
-  fc.n_blank = 5;
-  fc.n_loc = 15;
-  fc.n_lines = 20;
+    file.filename = filePath;                                 //!< Set the filename.
+    file.type = getLangType(getExtension(filePath).value());  //!< Determine file's language type.
 
-  db.push_back(fc);
+    std::ifstream ifs{ filePath };
+    std::string line;
 
+    /// Open the file and process each line.
+    if (ifs.is_open()) {
+      while (std::getline(ifs, line)) {
+        file.n_lines++;
+
+        line = trim(line);
+
+        if (line.size() == 0) {
+          file.n_blank++;
+          continue;
+        }
+
+        /// Parse the line for comments and code.
+        LineCounter lc = parser.parse(line);
+
+        file.n_doc_comments += lc.n_doc_comments;
+        file.n_loc += lc.n_loc;
+        file.n_comments += lc.n_comments;
+      }
+
+      ifs.close();
+    }
+
+    db.push_back(file);
+  }
+
+  /// Sort the files based on user preferences.
   sort_files(db, run_options);
-  result_test(db);
 
-  // db.emplace_back("test.cpp", CPP, 3, 10, 15, 18);
+  /// Print the results.
+  print_result(db, sum_total, run_options);
 
   return EXIT_SUCCESS;
 }
