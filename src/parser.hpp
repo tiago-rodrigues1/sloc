@@ -34,15 +34,15 @@ private:
   static sloc_states_e current_state;
   static std::string line;
   const static std::unordered_map<std::string, sloc_tokens_e> tokens_map;
-  static LineCounter line_counter;
 
   Parser() {};
 
-  static void update_state(sloc_states_e newState);
-  static bool check_for_comment();
+  static void update_state(sloc_states_e new_state);
+  static void parse_line(LineCounter& line_counter);
   static sloc_tokens_e get_token(const std::string& line_substring);
+  static void count_persistent_states(LineCounter& line_counter);
 public:
-  static LineCounter parse(const std::string& L);
+  static LineCounter parse(const std::string& file_line);
 };
 
 #endif

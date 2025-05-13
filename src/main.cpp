@@ -60,14 +60,10 @@ int main(int argc, char* argv[]) {
 
         line = trim(line);
 
-        if (line.size() == 0) {
-          file.n_blank++;
-          continue;
-        }
-
         /// Parse the line for comments and code.
         LineCounter lc = Parser::parse(line);
 
+        file.n_blank += lc.n_blank;
         file.n_doc_comments += lc.n_doc_comments;
         file.n_loc += lc.n_loc;
         file.n_comments += lc.n_comments;

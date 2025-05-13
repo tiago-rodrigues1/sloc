@@ -31,7 +31,7 @@ bool compare(const char& order_option,
     return is_ascending ? a.n_loc < b.n_loc : a.n_loc > b.n_loc;
   case 'f':
     return is_ascending ? a.filename[0] < b.filename[0]
-                        : a.filename[0] > b.filename[0];  //? Garante ordem lexical ?
+                        : a.filename[0] > b.filename[0];
   case 't':
     return is_ascending ? a.type < b.type : a.type > b.type;
   case 'd':
