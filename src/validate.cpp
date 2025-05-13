@@ -8,12 +8,24 @@
 #include "sloc_utils.hpp"
 #include "validate.hpp"
 
+
+/**
+ *
+ * Checks if the given sorting option character is one of the valid options:
+ * 'f', 't', 'c', 'd', 'b', 's', 'a'. If valid, sets the corresponding field
+ * in the run_options structure.
+ *
+ * @param order_option A character representing the desired sorting option.
+ * @param run_options Reference to the structure where options are stored.
+ *
+ * @throws std::invalid_argument If the provided option is not valid.
+ */
 void validate_order_option(char order_option, RunningOpt& run_options) {
   const std::set<char> valid_order_options{ 'f', 't', 'c', 'd', 'b', 's', 'a' };
 
   auto it = valid_order_options.find(order_option);
   if (it != valid_order_options.end()) {
-    run_options.orderOption = order_option;
+    run_options.order_option = order_option;
   }
 
   else {
@@ -21,8 +33,19 @@ void validate_order_option(char order_option, RunningOpt& run_options) {
   }
 }
 
+/**
+ * Checks for valid options like -h, --help, -r, -s, -S, and -f. Handles help display,
+ * recursive mode, full path flag, and sorting options. Also processes files and directories,
+ * adding valid entries to the input list.
+ *
+ * @param argv Array of command-line arguments.
+ * @param argc Number of arguments.
+ * @param run_options Reference to the structure that stores parsed options.
+ *
+ * @throws std::invalid_argument If arguments are missing, duplicated, or invalid.
+ */
 void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
-  std::vector<std::string> valid_options{ "-h", "--help", "-r", "-s", "-S" };
+  std::vector<std::string> valid_options{ "-h", "--help", "-r", "-s", "-S", "-f" };
   bool skip_next{ false };
 
   for (int i = 1; i < argc; ++i) {
@@ -39,13 +62,17 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
     }
 
     else if (argv[i] == valid_options[2]) {
-      run_options.isRecursive = true;
+      run_options.is_recursive = true;
+    }
+
+    else if(argv[i] == valid_options[5]){
+        run_options.show_full_path = true;
     }
 
     else if (argv[i] == valid_options[3] || argv[i] == valid_options[4]) {
 
-      if (run_options.isAscending
-          || (!run_options.isAscending && run_options.orderOption != (char)0)) {
+      if (run_options.is_ascending
+          || (!run_options.is_ascending && run_options.order_option != (char)0)) {
         throw std::invalid_argument("you can only use one sorting option (-s or -S).");
       }
 
@@ -53,7 +80,7 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
         throw std::invalid_argument("You need to put an order option");
       }
 
-      run_options.isAscending = (current_arg == valid_options[3]);
+      run_options.is_ascending = (current_arg == valid_options[3]);
 
       std::string next_arg{ argv[i + 1] };
 
@@ -66,17 +93,17 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
     }
 
     else {
-      char pathType{ getPathType(current_arg) };
+      char path_type{ getPathType(current_arg) };
 
-      if (pathType == 'd') {
-        int validFilesNumber{ createFileList(
-          current_arg, run_options.isRecursive, run_options.input_list) };
+      if (path_type == 'd') {
+        int valid_files_number{ createFileList(
+          current_arg, run_options.is_recursive, run_options.input_list) };
 
-        if (validFilesNumber <= 0) {
+        if (valid_files_number <= 0) {
           throw std::invalid_argument("unable to find any supported source file inside directory " + current_arg);
 
         }
-      } else if (pathType == 'f') {
+      } else if (path_type == 'f') {
         std::optional<std::string> extension{ getExtension(current_arg) };
 
         if (!extension.has_value() || getLangType(extension.value()) == lang_type_e::UNDEF) {
@@ -90,6 +117,16 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
     }
   }
 }
+
+/**
+ * Checks if at least one argument was provided. If so, delegates validation
+ * to validate_options, allowing the arguments provided to be properly validaded.
+ * If an argument is invalid, catches and reports any thrown exceptions.
+ *
+ * @param argc Number of command-line arguments.
+ * @param argv Array of command-line arguments.
+ * @param run_options Reference to the structure that will hold the parsed options.
+ */
 
 void validate_arguments(int argc, char* argv[], RunningOpt& run_options) {
   try {

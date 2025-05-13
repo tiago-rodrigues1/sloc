@@ -2,37 +2,37 @@
 
 #include "parser.hpp"
 
-Parser::Parser() : currentState(NEUTRAL) {}
+Parser::Parser() : current_state(NEUTRAL) {}
 
-bool Parser::updateState(sloc_states_e newState) {
-  if (newState == currentState) {
+bool Parser::update_state(sloc_states_e new_state) {
+  if (new_state == current_state) {
     return false;
   }
 
-  currentState = newState;
+  current_state = new_state;
 
   return true;
 }
 
-bool Parser::checks(const std::string& line, LineCounter& lc) {
+bool Parser::check_for_comment(const std::string& line, LineCounter& lc) {
 
   bool is_any_comment{ false };
   for (size_t i{ 0 }; i < line.size(); ++i) {
     
     if (line[i] == '\"') {
-      currentState == LITERAL ? updateState(NEUTRAL) : updateState(LITERAL);
+      current_state == LITERAL ? update_state(NEUTRAL) : update_state(LITERAL);
       is_any_comment = false;
       continue;
     }
 
-    if (currentState == LITERAL) {
+    if (current_state == LITERAL) {
       continue;
     }
 
     std::string subStr{ line.substr(i, 3) };
 
     if (subStr == "/**" or subStr == "/*!") {
-      updateState(DOC_BLOCK);
+      update_state(DOC_BLOCK);
       lc.n_doc_comments = 1;
       is_any_comment = true;
       i += 2;
@@ -43,14 +43,14 @@ bool Parser::checks(const std::string& line, LineCounter& lc) {
     subStr = line.substr(i, 2);
 
     if (subStr == "//") {
-      updateState(NEUTRAL);
+      update_state(NEUTRAL);
       lc.n_comments += 1;
       is_any_comment = true;
       break;
     }
 
     if (subStr == "/*") {
-      updateState(COMMENT_BLOCK);
+      update_state(COMMENT_BLOCK);
       lc.n_comments = 1;
       is_any_comment = true;
       i += 1;
@@ -58,7 +58,7 @@ bool Parser::checks(const std::string& line, LineCounter& lc) {
     }
 
      if (subStr == "*/") {
-      updateState(NEUTRAL);
+      update_state(NEUTRAL);
       is_any_comment = true;
       i += 1;
       continue;
@@ -66,7 +66,7 @@ bool Parser::checks(const std::string& line, LineCounter& lc) {
 
     is_any_comment = false;
     
-    if (currentState == NEUTRAL || currentState == LITERAL) {
+    if (current_state == NEUTRAL || current_state == LITERAL) {
       lc.n_loc = 1;
     }
   }
@@ -77,17 +77,17 @@ bool Parser::checks(const std::string& line, LineCounter& lc) {
 LineCounter Parser::parse(const std::string& line) {
   LineCounter lc;
 
-  bool is_any_comment = checks(line, lc);
+  bool is_any_comment = check_for_comment(line, lc);
 
-  // Contagem de linha de código se não for comentário
-  if (!is_any_comment && currentState != DOC_BLOCK && currentState != COMMENT_BLOCK) {
-    updateState(NEUTRAL);
+  // Adds in LOC if the line isn't a comment
+  if (!is_any_comment && current_state != DOC_BLOCK && current_state != COMMENT_BLOCK) {
+    update_state(NEUTRAL);
     lc.n_loc = 1;
   }
 
-  if (currentState == DOC_BLOCK) {
+  if (current_state == DOC_BLOCK) {
     lc.n_doc_comments++;
-  } else if (currentState == COMMENT_BLOCK) {
+  } else if (current_state == COMMENT_BLOCK) {
     lc.n_comments++;
   }
 

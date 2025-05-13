@@ -5,6 +5,13 @@
 #include <ostream>
 #include "printer.hpp"
 
+
+/**
+ * @struct OutputConfig
+ *
+ * Contains column widths, table width, header labels, and margin spacing
+ * to control the alignment and layout of printed output.
+ */
 struct OutputConfig {
   size_t filename_col_width { 20 };
   size_t cols_width { 12 };
@@ -14,22 +21,44 @@ struct OutputConfig {
   int margin { 2 };
 };
 
-void calculate_widths(OutputConfig& config, std::vector<FileInfo>& db) {
+
+/** 
+ * Adjusts the column widths in the OutputConfig struct according to
+ * the longest filename and user preferences (e.g., showing full paths).
+ * 
+ * @param config Output configuration to modify.
+ * @param db Vector of FileInfo objects to inspect.
+ * @param run_options User options structure containing the flag to display the full file path.
+ */
+void calculate_widths(OutputConfig& config, std::vector<FileInfo>& db, RunningOpt& run_options) {
   for (const auto& file : db) {
     config.filename_col_width = std::max(config.filename_col_width, file.filename.size());
   }
 
-  if (config.filename_col_width > config.max_filename_col_width) {
+  if (config.filename_col_width > config.max_filename_col_width && !run_options.show_full_path) {
     config.filename_col_width = config.max_filename_col_width;
+  }
+
+  if(run_options.show_full_path){
+    config.table_width = config.filename_col_width + config.margin + (config.cols_width + config.margin) * (config.headers.size() - 1);
   }
   
   config.cols_width = ((config.table_width - (config.filename_col_width)) / (config.headers.size()));
 }
-
+/**
+ * Prints a horizontal ('-') separator line based on table width.
+ * 
+ * @param config Output configuration that defines the table width.
+ */
 void print_separator(const OutputConfig& config) {
   std::cout << std::setfill('-') << std::setw(config.table_width + config.margin) << "" << '\n';
 }
 
+/** 
+ * Uses OutputConfig to align and label each column.
+ * 
+ * @param config Output configuration for formatting.
+ */
 void print_header(const OutputConfig& config) {
   print_separator(config);
 
@@ -49,6 +78,12 @@ void print_header(const OutputConfig& config) {
   print_separator(config);
 }
 
+/**
+ * Converts a lang_type_e enum into a string.
+ * 
+ * @param type Enum value representing the language.
+ * @return Corresponding language name as a string.
+ */
 std::string get_type(lang_type_e type) {
   switch (type) {
   case 0:
@@ -65,7 +100,14 @@ std::string get_type(lang_type_e type) {
     break;
   }
 }
-
+/**
+ * This function calculates the percentage of the specified attribute (e.g., comments)
+ * relative to the total number of lines in the file, then formats it as a string. 
+ *
+ * @param attribute The partial count (e.g., comments).
+ * @param total_lines Total number of lines in the file.
+ * @return Formatted string showing the average of the atribute as a percentage.
+ */
 std::string get_value(count_t atribute, count_t total_lines) {
   std::ostringstream oss;
   double result = ((double)atribute / (double)total_lines) * 100;
@@ -75,7 +117,16 @@ std::string get_value(count_t atribute, count_t total_lines) {
   return oss.str();
 }
 
-void print_data(const OutputConfig& config, std::vector<FileInfo>& db, LineCounter& sum_total) {
+/**
+ * Truncates filenames if they exceed the max column width,
+ * and accumulates totals into the LineCounter provided.
+ *
+ * @param config Output configuration.
+ * @param db Vector of FileInfo objects.
+ * @param sum_total Structure where line totals are accumulated.
+ * @param run_options User-provided options.
+ */
+void print_data(const OutputConfig& config, std::vector<FileInfo>& db, LineCounter& sum_total, RunningOpt& run_options) {
   for (size_t i { 0 }; i < db.size(); ++i) {
     sum_total.n_comments += db[i].n_comments;
     sum_total.n_loc += db[i].n_loc;
@@ -91,7 +142,7 @@ void print_data(const OutputConfig& config, std::vector<FileInfo>& db, LineCount
 
     std::string new_filename = file.filename;
 
-    if (new_filename.size() > config.max_filename_col_width) {
+    if (new_filename.size() > config.max_filename_col_width && !run_options.show_full_path) {
       int chars_to_erase = new_filename.size() - (config.max_filename_col_width - 4);
       new_filename.erase(0, chars_to_erase);
       new_filename.insert(0, "...");
@@ -109,6 +160,13 @@ void print_data(const OutputConfig& config, std::vector<FileInfo>& db, LineCount
   }
 }
 
+/**
+ * Prints a summary row (SUM) of all line counts at the end.
+ *
+ * @param config Output configuration.
+ * @param db Vector of FileInfo objects (not directly used here).
+ * @param sum_total Accumulated totals from all files.
+ */
 void print_sum(const OutputConfig& config, const std::vector<FileInfo>& db, const LineCounter& sum_total) {
   print_separator(config);
   
@@ -123,13 +181,21 @@ void print_sum(const OutputConfig& config, const std::vector<FileInfo>& db, cons
   std::cout << '\n';
 }
 
-void print_result(std::vector<FileInfo>& db, LineCounter& sum_total) {
+/**
+ * Prints the file count, headers, per-file data, and totals.
+ *
+ * @param db Vector of FileInfo objects.
+ * @param sum_total LineCounter structure used to accumulate totals.
+ * @param run_options Options controlling output behavior.
+ */
+
+void print_result(std::vector<FileInfo>& db, LineCounter& sum_total, RunningOpt& run_options) {
   OutputConfig config;
 
   std::cout << "Files processed: " << db.size() << "\n";
   
-  calculate_widths(config, db);
+  calculate_widths(config, db, run_options);
   print_header(config);
-  print_data(config, db, sum_total);
+  print_data(config, db, sum_total, run_options);
   print_sum(config, db, sum_total);
 }
