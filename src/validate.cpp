@@ -85,7 +85,7 @@ void validate_options(char* argv[], const int argc, RunningOpt& run_options) {
       std::string next_arg{ argv[i + 1] };
 
       if (next_arg.length() > 1) {
-        throw std::invalid_argument("the options must have one character");
+        throw std::invalid_argument("the order option must have one character");
       }
 
       validate_order_option(next_arg[0], run_options);
@@ -132,7 +132,7 @@ void validate_arguments(int argc, char* argv[], RunningOpt& run_options) {
   try {
     std::vector<std::string> argvs;
     if (argc == 1) {
-      throw std::invalid_argument("you need to provide at least one file");
+      throw std::invalid_argument("you need to provide at least one file or directory");
     }
 
     validate_options(argv, argc, run_options);

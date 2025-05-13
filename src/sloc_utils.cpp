@@ -102,6 +102,7 @@ void usage() {
        "\n"
        "-f\n"
        "Show full path of the files\n"
+       "\n"
        "-s f|t|c|d|b|s|a\n"
        "Sort table in ASCENDING order by (f)ilename, (t) filetype,\n"
        "(c)omments, (d)oc comments, (b)lank lines, (s)loc, or (a)ll.\n"
