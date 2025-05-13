@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <string>
+#include <unordered_map>
 
 #include "sloc_definitions.hpp"
 
@@ -16,14 +17,32 @@ enum sloc_states_e : std::uint8_t {
   SINGLE_LINE_DOC
 };
 
+enum sloc_tokens_e : std::uint8_t {
+  SL_DOC = 0,
+  SL_COM,
+  BLK_DOC,
+  BLK_COM,
+  BLK_END,
+  LITERAL_START,
+  LITERAL_END,
+  NEW_LINE,
+  CODE
+};
+
 class Parser {
 private:
-  sloc_states_e current_state;
+  static sloc_states_e current_state;
+  static std::string line;
+  const static std::unordered_map<std::string, sloc_tokens_e> tokens_map;
+  static LineCounter line_counter;
+
+  Parser() {};
+
+  static void update_state(sloc_states_e newState);
+  static bool check_for_comment();
+  static sloc_tokens_e get_token(const std::string& line_substring);
 public:
-  Parser();
-  bool check_for_comment(const std::string& line, LineCounter& lc);
-  bool update_state(sloc_states_e newState);
-  LineCounter parse(const std::string& line);
+  static LineCounter parse(const std::string& L);
 };
 
 #endif

@@ -38,7 +38,6 @@
 int main(int argc, char* argv[]) {
   RunningOpt run_options;    //!< Stores user-specified options for sorting and display.
   std::vector<FileInfo> db;  //!< Database of file information.
-  Parser parser;             //!< Parser for processing each line of code.
   LineCounter sum_total;     //!< Keeps track of totals for all files.
 
   /// Validate and process command-line arguments.
@@ -67,7 +66,7 @@ int main(int argc, char* argv[]) {
         }
 
         /// Parse the line for comments and code.
-        LineCounter lc = parser.parse(line);
+        LineCounter lc = Parser::parse(line);
 
         file.n_doc_comments += lc.n_doc_comments;
         file.n_loc += lc.n_loc;

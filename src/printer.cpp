@@ -143,7 +143,7 @@ void print_data(const OutputConfig& config, std::vector<FileInfo>& db, LineCount
     std::string new_filename = file.filename;
 
     if (new_filename.size() > config.max_filename_col_width && !run_options.show_full_path) {
-      int chars_to_erase = new_filename.size() - (config.max_filename_col_width - 4);
+      int chars_to_erase = new_filename.size() - (config.max_filename_col_width - 3);
       new_filename.erase(0, chars_to_erase);
       new_filename.insert(0, "...");
     }
