@@ -44,3 +44,6 @@ cmake -S . -B build
 cmake --build build
 
 ./build/sloc (any file or directory)
+
+### Extra feature
+The program truncates the path of long file names. If you want to see the full path, pass the `-f` flag when executing. Note: this could mess up the formatting of the output table.
