@@ -8,14 +8,16 @@ const std::unordered_map<std::string, sloc_tokens_e> Parser::tokens_map
   = { { "/**", sloc_tokens_e::BLK_DOC }, { "/*!", sloc_tokens_e::BLK_DOC },
       { "///", sloc_tokens_e::SL_DOC },  { "//!", sloc_tokens_e::SL_DOC },
       { "/*", sloc_tokens_e::BLK_COM },  { "//", sloc_tokens_e::SL_COM },
-      { "*/", sloc_tokens_e::BLK_END },  { "\n", sloc_tokens_e::NEW_LINE } };
+      { "*/", sloc_tokens_e::BLK_END } };
 
 /**
  * Updates the current parsing state.
  *
  * @param new_state The new state to be set.
  */
-void Parser::update_state(sloc_states_e new_state) { current_state = new_state; }
+void Parser::update_state(sloc_states_e new_state) { 
+  current_state = new_state;
+}
 
 /**
  * Identifies the token type of a given substring of a line.
@@ -28,12 +30,6 @@ sloc_tokens_e Parser::get_token(const std::string& line_substring) {
 
   if (it != tokens_map.end()) {
     return it->second;
-  }
-
-  /// Checks for string literal delimiters (")
-  if (line_substring == "\"") {
-    return current_state == sloc_states_e::NEUTRAL ? sloc_tokens_e::LITERAL_START
-                                                   : sloc_tokens_e::LITERAL_END;
   }
 
   return sloc_tokens_e::CODE;
@@ -63,13 +59,20 @@ void Parser::count_persistent_states(LineCounter& line_counter) {
  */
 void Parser::parse_line(LineCounter& line_counter) {
 
-  if (line.size() == 0) {
+  if (line.size() == 0 && current_state == sloc_states_e::NEUTRAL) {
     line_counter.n_blank = 1;
     return;
   }
 
   bool is_any_comment{ false };
   for (size_t i{ 0 }; i < line.size(); ++i) {
+
+    /// Tries 1-character token (e.g., ")
+    if (line[i] == '\"') {
+      current_state == LITERAL ? update_state(NEUTRAL) : update_state(LITERAL);
+      is_any_comment = false;
+      continue;
+    }
 
     if (current_state == sloc_states_e::LITERAL) {
       continue;
@@ -124,27 +127,9 @@ void Parser::parse_line(LineCounter& line_counter) {
       break;
     }
 
-    /// Tries 1-character token (e.g., ")
-    line_substring = line.substr(i, 1);
-    token = get_token(line_substring);
-
-    if (token == sloc_tokens_e::LITERAL_START) {
-      update_state(sloc_states_e::LITERAL);
-
-      is_any_comment = false;
-
-      continue;
-    } else if (token == sloc_tokens_e::LITERAL_END) {
-      update_state(sloc_states_e::NEUTRAL);
-
-      is_any_comment = false;
-
-      continue;
-    }
-
     is_any_comment = false;
 
-    if (current_state == NEUTRAL || current_state == LITERAL) {
+    if (current_state == sloc_states_e::NEUTRAL || current_state == sloc_states_e::LITERAL) {
       line_counter.n_loc = 1;
     }
   }
