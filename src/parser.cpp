@@ -69,9 +69,14 @@ void Parser::parse_line(LineCounter& line_counter) {
 
     /// Tries 1-character token (e.g., ")
     if (line[i] == '\"') {
-      current_state == LITERAL ? update_state(NEUTRAL) : update_state(LITERAL);
-      is_any_comment = false;
-      continue;
+      if (current_state == sloc_states_e::LITERAL) {
+        update_state(sloc_states_e::NEUTRAL);
+      } else if (current_state == sloc_states_e::NEUTRAL) {
+        update_state(sloc_states_e::LITERAL);
+        continue;
+      }
+
+      is_any_comment = false;  
     }
 
     if (current_state == sloc_states_e::LITERAL) {
@@ -90,7 +95,7 @@ void Parser::parse_line(LineCounter& line_counter) {
 
       i += 2;
       continue;
-    } else if (token == sloc_tokens_e::SL_DOC) {
+    } else if (token == sloc_tokens_e::SL_DOC && current_state == sloc_states_e::NEUTRAL) {
       update_state(NEUTRAL);
       line_counter.n_doc_comments = 1;
 
@@ -118,7 +123,7 @@ void Parser::parse_line(LineCounter& line_counter) {
 
       i += 1;
       continue;
-    } else if (token == sloc_tokens_e::SL_COM) {
+    } else if (token == sloc_tokens_e::SL_COM && current_state == sloc_states_e::NEUTRAL) {
       update_state(sloc_states_e::NEUTRAL);
       line_counter.n_comments = 1;
 
@@ -127,9 +132,7 @@ void Parser::parse_line(LineCounter& line_counter) {
       break;
     }
 
-    is_any_comment = false;
-
-    if (current_state == sloc_states_e::NEUTRAL || current_state == sloc_states_e::LITERAL) {
+    if (current_state == sloc_states_e::NEUTRAL) {
       line_counter.n_loc = 1;
     }
   }
