@@ -11,10 +11,7 @@ enum sloc_states_e : std::uint8_t {
   NEUTRAL = 0,
   COMMENT_BLOCK,
   DOC_BLOCK,
-  LITERAL,
-  SINGLE_LINE_CODE,
-  SINGLE_LINE_COMMENT,
-  SINGLE_LINE_DOC
+  LITERAL
 };
 
 enum sloc_tokens_e : std::uint8_t {
@@ -23,9 +20,6 @@ enum sloc_tokens_e : std::uint8_t {
   BLK_DOC,
   BLK_COM,
   BLK_END,
-  LITERAL_START,
-  LITERAL_END,
-  NEW_LINE,
   CODE
 };
 
