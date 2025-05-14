@@ -4,8 +4,6 @@
 #include "sloc_definitions.hpp"
 #include "sloc_utils.hpp"
 
-#include <iostream>
-
 namespace fs = std::filesystem;
 
 /**

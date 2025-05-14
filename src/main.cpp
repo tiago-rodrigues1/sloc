@@ -6,17 +6,12 @@
  * @author	Tiago Rodrigues
  * @date	May, 15th 2025.
  */
+
 #include <algorithm>
-#include <cstdint>
-#include <cstdlib>
-#include <dirent.h>
-#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
-#include <sstream>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "file_utils.hpp"

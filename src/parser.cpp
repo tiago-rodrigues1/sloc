@@ -1,7 +1,5 @@
 #include "parser.hpp"
 
-#include <iostream>
-
 sloc_states_e Parser::current_state = NEUTRAL;
 std::string Parser::line = "";
 

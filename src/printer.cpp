@@ -1,10 +1,10 @@
-#include <array>
 #include <algorithm>
+#include <array>
 #include <iomanip>
 #include <iostream>
 #include <ostream>
-#include "printer.hpp"
 
+#include "printer.hpp"
 
 /**
  * @struct OutputConfig
