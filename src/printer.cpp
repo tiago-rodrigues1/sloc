@@ -179,6 +179,7 @@ void print_sum(const OutputConfig& config, const std::vector<FileInfo>& db, cons
   std::cout << std::left << std::setw(config.cols_width + config.margin) << std::setfill(' ') << sum_total.n_lines;
 
   std::cout << '\n';
+  print_separator(config);
 }
 
 /**
