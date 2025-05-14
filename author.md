@@ -1,6 +1,7 @@
 ﻿# Introduction
 
 SLOC is a command-line tool that analyzes C and C++ source files. It counts the number of blank lines, code lines, comment lines, documentation comment lines, and total lines in each file.
+
 # Author(s)
 
 Tiago Rodrigues dos Santos
@@ -10,7 +11,6 @@ tiago.rodrigues.709@ufrn.edu.br
 Luisa Ferreira de Souza Santos
 
 luisaferreirass08@gmail.com
-
 
 # Problems found or limitations
 

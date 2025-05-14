@@ -6,17 +6,12 @@
  * @author	Tiago Rodrigues
  * @date	May, 15th 2025.
  */
+
 #include <algorithm>
-#include <cstdint>
-#include <cstdlib>
-#include <dirent.h>
-#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
-#include <sstream>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "file_utils.hpp"
@@ -38,7 +33,6 @@
 int main(int argc, char* argv[]) {
   RunningOpt run_options;    //!< Stores user-specified options for sorting and display.
   std::vector<FileInfo> db;  //!< Database of file information.
-  Parser parser;             //!< Parser for processing each line of code.
   LineCounter sum_total;     //!< Keeps track of totals for all files.
 
   /// Validate and process command-line arguments.
@@ -61,14 +55,10 @@ int main(int argc, char* argv[]) {
 
         line = trim(line);
 
-        if (line.size() == 0) {
-          file.n_blank++;
-          continue;
-        }
-
         /// Parse the line for comments and code.
-        LineCounter lc = parser.parse(line);
+        LineCounter lc = Parser::parse(line);
 
+        file.n_blank += lc.n_blank;
         file.n_doc_comments += lc.n_doc_comments;
         file.n_loc += lc.n_loc;
         file.n_comments += lc.n_comments;

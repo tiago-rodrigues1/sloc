@@ -11,6 +11,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS 1)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -pedantic")
 # string(APPEND CMAKE_CXX_FLAGS " -Wall -Werror")
 
+# Add include dir
+include_directories(src/include)
+
 #=== Main App ===
 set( APP_NAME "sloc" )
 add_executable( ${APP_NAME}
